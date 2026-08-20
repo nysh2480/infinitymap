@@ -1,5 +1,5 @@
-﻿<!DOCTYPE html>
-<html lang="ja">
+<!DOCTYPE html>
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <title>Universal Logic Engine - Exact Pattern Mapping (Ver 71)</title>
@@ -19,17 +19,17 @@
 <body>
 
 <div class="controls">
-    <button onclick="randomizeSeed()">新シード</button>
+    <button onclick="randomizeSeed()">New Seed</button>
     <input type="text" id="patternInput" value="013456789AB2" oninput="updatePattern(this.value)">
-    <button onclick="copyPattern()">コピー</button>
-    <button onclick="shufflePattern()">シャッフル</button>
+    <button onclick="copyPattern()">Copy</button>
+    <button onclick="shufflePattern()">Shuffle</button>
 </div>
 
 <div class="controls">
-    <button class="preset" onclick="setPreset('013456789AB2')">山を囲む細い川</button>
-    <button class="preset" onclick="setPreset('01346789AB52')">複雑な河川網</button>
-    <button class="preset" onclick="setPreset('01456789AB232')">太い川と湖沼</button>
-    <button class="preset" onclick="setPreset('0123456789AB')">標準地形</button>
+    <button class="preset" onclick="setPreset('013456789AB2')">Thin River Around Mountain</button>
+    <button class="preset" onclick="setPreset('01346789AB52')">Complex River Network</button>
+    <button class="preset" onclick="setPreset('01456789AB232')">Wide Rivers & Marshes</button>
+    <button class="preset" onclick="setPreset('0123456789AB')">Standard Terrain</button>
 </div>
 
 <canvas id="world" width="128" height="128"></canvas>
@@ -38,16 +38,16 @@
     <div id="locName" style="font-size:18px; font-weight:bold; color:#0f0;">-</div>
     <div class="status">
         SEED: <b id="seedDisp">-</b> | POS: <b id="posDisp">-</b> | ZOOM: 2^<b id="lvDisp">-</b><br>
-        <span style="color:#666;">Pの末尾に「2(浅瀬)」を置くと、最も標高の高い地点が水になります。</span>
+        <span style="color:#666;">Placing "2 (Shallows)" at the end of P will turn the highest-elevation point into water.</span>
     </div>
 </div>
 
 <script type="text/javascript">
     const BIOMES = {
-        '0': { n: "氷原", c: [202, 255, 255] }, '1': { n: "深海", c: [20, 40, 100] }, '2': { n: "浅瀬", c: [40, 100, 200] },
-        '3': { n: "砂漠", c: [230, 210, 160] }, '4': { n: "草原", c: [140, 190, 100] }, '5': { n: "低木", c: [80, 140, 70] },
-        '6': { n: "森林", c: [40, 100, 40] },   '7': { n: "密林", c: [20, 60, 20] },    '8': { n: "高地", c: [120, 100, 80] },
-        '9': { n: "岩場", c: [90, 80, 80] },    'A': { n: "山地", c: [160, 160, 160] }, 'B': { n: "溶岩", c: [255, 80, 0] }
+        '0': { n: "Icefield", c: [202, 255, 255] }, '1': { n: "Deep Sea", c: [20, 40, 100] }, '2': { n: "Shallows", c: [40, 100, 200] },
+        '3': { n: "Desert", c: [230, 210, 160] }, '4': { n: "Grassland", c: [140, 190, 100] }, '5': { n: "Shrubland", c: [80, 140, 70] },
+        '6': { n: "Forest", c: [40, 100, 40] },   '7': { n: "Jungle", c: [20, 60, 20] },    '8': { n: "Highlands", c: [120, 100, 80] },
+        '9': { n: "Rocky Terrain", c: [90, 80, 80] },    'A': { n: "Mountains", c: [160, 160, 160] }, 'B': { n: "Lava", c: [255, 80, 0] }
     };
     
     let P = "013456789AB2";
@@ -112,14 +112,14 @@
             let v01 = getLogicValue(gx0, gy0 + 1, bit);
             let v11 = getLogicValue(gx0 + 1, gy0 + 1, bit);
 
-            // バイナリ・ブリッジ補間
+            // Binary bridge interpolation
             let target = v00 + (v10 - v00) * fx + (v01 - v00) * fy + (v00 - v10 - v01 + v11) * fx * fy;
             
             elevation += (target - 0.5) * amp;
             totalAmp += amp;
             amp *= 0.52;
         }
-        // ★修正ポイント: 理論上の最大振幅(totalAmp * 0.5)で割ることで、全高度を-1〜1に正確にマッピング
+        // ★ Fix point: dividing by the theoretical max amplitude (totalAmp * 0.5) maps all elevation accurately to -1..1
         return elevation / (totalAmp * 0.5);
     }
 
@@ -137,10 +137,10 @@
                 let px = (ix - 64) * step + state.tx;
                 let e = getUniversalElevation(px, py);
                 
-                // e を 0.0 ~ 1.0 のインデックス比率に変換
+                // Convert e into a 0.0 ~ 1.0 index ratio
                 let normE = (Math.max(-1, Math.min(1, e)) + 1.0) / 2.0;
                 
-                // Pの文字列を余すことなく使うためのマッピング
+                // Mapping to use the full P string without waste
                 let tIdx = Math.floor(normE * P.length);
                 if (tIdx >= P.length) tIdx = P.length - 1;
                 
